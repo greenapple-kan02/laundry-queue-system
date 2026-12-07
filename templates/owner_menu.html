@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>หลังบ้านร้านซักรีด</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        h1 { color: var(--main-green); }
+        .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+        .menu a {
+            text-decoration: none;
+            background-color: var(--white);
+            color: var(--main-green);
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(36, 76, 59, 0.1);
+        }
+        .menu a:hover { background-color: var(--sage); }
+        .menu a.featured { grid-column: 1 / -1; background-color: var(--main-green); color: var(--white); }
+        .menu a.featured:hover { opacity: 0.92; }
+        a.logout { display: block; margin-top: 30px; color: var(--gray-text); font-size: 14px; }
+        @media (max-width: 500px) { .menu { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+{% include "_sidebar.html" %}
+<div class="container">
+    <h1>ยินดีต้อนรับเจ้าของร้าน</h1>
+    <p>เลือกเมนูที่ต้องการจัดการ</p>
+
+    <div class="menu">
+        <a href="/owner/dashboard" class="featured">📊 Dashboard สรุปผล</a>
+        <a href="/owner/queue">🗂️ คิวงาน</a>
+        <a href="/owner/customers">👤 จัดการลูกค้า</a>
+        <a href="/owner/orders">📦 จัดการออเดอร์</a>
+        <a href="/owner/status">🔄 อัปเดตสถานะ</a>
+        <a href="/owner/payments">💰 การชำระเงิน</a>
+        <a href="/owner/reports">📈 รายงานรายได้</a>
+        <a href="/owner/services">💲 จัดการบริการ/ราคา</a>
+    </div>
+
+    <a href="/owner/logout" class="logout">ออกจากระบบ</a>
+</div>
+</body>
+</html>

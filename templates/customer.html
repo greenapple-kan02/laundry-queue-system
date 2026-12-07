@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ตรวจสอบสถานะผ้า</title>
+    <style>
+        :root {
+            --main-green: #244C3B;
+            --sage: #DDE9DD;
+            --cream: #F5F4ED;
+            --white: #FFFFFF;
+            --gray-text: #778177;
+        }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: var(--main-green); text-align: center; }
+        .search-box { background-color: var(--white); border-radius: 16px; padding: 24px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        label { display: block; margin-top: 12px; color: var(--main-green); font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; margin-top: 4px; box-sizing: border-box; }
+        .search-box button { width: 100%; margin-top: 16px; padding: 12px; background-color: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .error { color: #b94a3f; text-align: center; margin-top: 16px; }
+
+        .result-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; margin-top: 24px; align-items: start; }
+        @media (max-width: 800px) { .result-layout { grid-template-columns: 1fr; } }
+
+        .card { background-color: var(--white); border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); margin-bottom: 20px; }
+        .card h3 { color: var(--main-green); margin: 0 0 12px 0; }
+        .profile-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--sage); font-size: 14px; }
+        .profile-row span:first-child { color: var(--gray-text); }
+        .profile-row span:last-child { color: var(--main-green); font-weight: bold; }
+        .points { text-align: center; background-color: var(--sage); border-radius: 12px; padding: 14px; margin-top: 14px; }
+        .points .num { font-size: 28px; font-weight: bold; color: var(--main-green); }
+        .points .lbl { font-size: 13px; color: var(--gray-text); }
+
+        .history-item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--sage); padding: 10px 0; cursor: pointer; font-family: inherit; }
+        .history-item:hover { background-color: var(--cream); }
+        .history-item .top { display: flex; justify-content: space-between; color: var(--main-green); font-weight: bold; font-size: 14px; }
+        .history-item .sub { font-size: 12px; color: var(--gray-text); margin-top: 2px; }
+        .history-empty { color: var(--gray-text); font-size: 14px; }
+
+        .status-badge { display: inline-block; background-color: var(--sage); color: var(--main-green); padding: 4px 12px; border-radius: 20px; font-size: 14px; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td { padding: 6px 0; border-bottom: 1px solid var(--sage); font-size: 14px; color: var(--gray-text); }
+        .price-list h3 { color: var(--main-green); }
+        .back-link { display: block; text-align: center; margin-top: 24px; color: var(--main-green); }
+        .timeline { margin: 10px 0; padding-left: 14px; border-left: 2px solid var(--sage); }
+        .tl-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--main-green); padding: 4px 0; }
+        .tl-time { color: var(--gray-text); white-space: nowrap; }
+        .tl-note { color: var(--gray-text); font-style: italic; }
+        .progress { display: flex; margin: 16px 0 10px; }
+        .p-step { flex: 1; min-width: 0; text-align: center; position: relative; font-size: 12px; color: var(--gray-text); }
+        .p-step::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 3px; background: var(--sage); border-radius: 2px; }
+        .p-step:first-child::before { display: none; }
+        .p-step.done::before, .p-step.current::before { background: var(--main-green); }
+        .p-dot { position: relative; z-index: 1; width: 28px; height: 28px; margin: 0 auto 6px; border-radius: 50%; box-sizing: border-box; background: var(--white); border: 3px solid var(--sage); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--gray-text); }
+        .p-step.done .p-dot { background: var(--main-green); border-color: var(--main-green); color: var(--white); }
+        .p-step.current .p-dot { border-color: var(--main-green); color: var(--main-green); font-weight: bold; animation: pulse-ring 2s infinite; }
+        .p-label { line-height: 1.3; padding: 0 2px; }
+        .p-step.done .p-label { color: var(--main-green); }
+        .p-step.current .p-label { color: var(--main-green); font-weight: bold; }
+        .p-time { font-size: 10px; color: var(--gray-text); margin-top: 2px; }
+        .cancel-banner { background: #f6e0dc; color: #b94a3f; border-radius: 10px; padding: 10px 14px; margin: 14px 0 10px; font-size: 14px; text-align: center; }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(36,76,59,0.35); }
+            70% { box-shadow: 0 0 0 8px rgba(36,76,59,0); }
+            100% { box-shadow: 0 0 0 0 rgba(36,76,59,0); }
+        }
+        @media (prefers-reduced-motion: reduce) { .p-step.current .p-dot { animation: none; } }
+        @media (max-width: 500px) { .p-step { font-size: 11px; } .p-time { font-size: 9px; } }
+        .rules { background: var(--cream); border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: var(--gray-text); line-height: 1.6; }
+        .rules strong { color: var(--main-green); font-size: 13px; }
+        .rules ul { margin: 6px 0 0; padding-left: 18px; }
+        .group-title { display: flex; justify-content: space-between; align-items: center; color: var(--main-green); font-size: 13px; font-weight: bold; margin: 14px 0 2px; }
+        .group-count { background: var(--sage); border-radius: 10px; padding: 1px 10px; font-size: 12px; }
+        .history-item.active { border-left: 4px solid var(--main-green); padding-left: 10px; }
+        .history-item.done { opacity: 0.7; }
+        .history-item.selected { background: var(--sage); border-radius: 8px; padding-left: 10px; padding-right: 10px; opacity: 1; }
+        .history-item .due { color: var(--main-green); }
+        .history-item .due.late { color: #b94a3f; font-weight: bold; }
+
+        .est-hint { color: var(--gray-text); font-size: 12px; margin: 6px 0; line-height: 1.5; }
+        .est-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+        .est-row select { flex: 2 1 180px; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; font-family: inherit; }
+        .est-row input { flex: 1 1 90px; width: auto; margin-top: 0; }
+        .est-line { flex: 0 0 90px; text-align: right; font-size: 13px; color: var(--main-green); }
+        .est-del { background: none; border: none; color: #b94a3f; font-size: 16px; cursor: pointer; padding: 4px; }
+        .est-add { margin-top: 10px; background: var(--sage); color: var(--main-green); border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+        .est-total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 12px 14px; background: var(--sage); border-radius: 10px; color: var(--main-green); }
+        .est-total strong { font-size: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>ตรวจสอบสถานะผ้า</h1>
+
+    <div class="search-box">
+        <form method="POST">
+            <label>เบอร์โทรศัพท์</label>
+            <input type="text" name="phone" value="{{ phone }}" placeholder="0812345678" required>
+
+            <label>เลขที่ออเดอร์ (ถ้ามี)</label>
+            <input type="text" name="order_id" value="{{ order_id }}" placeholder="เช่น OR001">
+
+            <button type="submit">ตรวจสอบข้อมูล</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if cust %}
+    <div class="result-layout">
+
+        <!-- ฝั่งซ้าย: ข้อมูลส่วนตัว + ประวัติ -->
+        <div>
+            <div class="card">
+                <h3>ข้อมูลส่วนตัว</h3>
+                <div class="profile-row"><span>ชื่อ</span><span>{{ cust.Name }}</span></div>
+                <div class="profile-row"><span>เบอร์โทร</span><span>{{ cust.Phone }}</span></div>
+            </div>
+
+            <div class="card">
+                <h3>แต้มสะสมของฉัน</h3>
+                <div class="points">
+                    <div class="num">{{ cust.Point_Balance }}</div>
+                    <div class="lbl">แต้มคงเหลือ · มูลค่าส่วนลด {{ '{:,.0f}'.format(cust.Point_Balance * point_value) }} บาท</div>
+                </div>
+
+                <div class="profile-row"><span>ใช้บริการแล้ว</span><span>{{ stats.bills }} ครั้ง</span></div>
+                <div class="profile-row"><span>ยอดใช้จ่ายรวม</span><span>{{ '{:,.0f}'.format(stats.spent) }} บาท</span></div>
+                <div class="profile-row"><span>แต้มที่ได้รับทั้งหมด</span><span>+{{ stats.earned }}</span></div>
+                <div class="profile-row"><span>แต้มที่ใช้ไปแล้ว</span><span>-{{ stats.used }}</span></div>
+                {% if stats.pending_bills %}
+                <div class="profile-row"><span>บิลที่รอชำระ</span><span>{{ stats.pending_bills }} บิล (จะได้ประมาณ +{{ stats.pending_points }} แต้ม)</span></div>
+                {% endif %}
+
+                <div class="rules">
+                    <strong>วิธีสะสมและใช้แต้ม</strong>
+                    <ul>
+                        <li>จ่ายทุก {{ baht_per_point }} บาท ได้ 1 แต้ม (คิดจากยอดหลังหักส่วนลด เศษที่ไม่ถึงไม่นับ)</li>
+                        <li>1 แต้ม ใช้เป็นส่วนลด {{ point_value }} บาท</li>
+                        <li>ได้แต้มเมื่อชำระเงินแล้วเท่านั้น และแจ้งร้านตอนชำระว่าจะใช้กี่แต้ม</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>ประวัติการสั่งซัก</h3>
+
+                {% if active_history %}
+                <div class="group-title"><span>กำลังดำเนินการ</span><span class="group-count">{{ active_history|length }}</span></div>
+                {% for h in active_history %}
+                <form method="POST">
+                    <input type="hidden" name="phone" value="{{ cust.Phone }}">
+                    <input type="hidden" name="order_id" value="{{ h.Order_ID }}">
+                    <button type="submit" class="history-item active{% if h.Order_ID == order_id %} selected{% endif %}">
+                        <div class="top"><span>{{ h.Order_ID }}</span><span>{{ h.Total }} บาท</span></div>
+                        <div class="sub">{{ h.Latest_Status or "ยังไม่มีสถานะ" }} · {% if h.Paid %}ชำระแล้ว{% else %}ยังไม่ชำระ{% endif %}</div>
+                        <div class="sub due{% if h.overdue %} late{% endif %}">นัดรับคืน {{ h.Due_Time.strftime('%d/%m/%Y %H:%M') }}{% if h.overdue %} · เลยกำหนดแล้ว{% endif %}</div>
+                    </button>
+                </form>
+                {% endfor %}
+                {% endif %}
+
+                {% if done_history %}
+                <div class="group-title"><span>เสร็จสิ้นแล้ว</span><span class="group-count">{{ done_history|length }}</span></div>
+                {% for h in done_history %}
+                <form method="POST">
+                    <input type="hidden" name="phone" value="{{ cust.Phone }}">
+                    <input type="hidden" name="order_id" value="{{ h.Order_ID }}">
+                    <button type="submit" class="history-item done{% if h.Order_ID == order_id %} selected{% endif %}">
+                        <div class="top"><span>{{ h.Order_ID }}</span><span>{{ h.Total }} บาท</span></div>
+                        <div class="sub">{{ h.Dropoff_Time.strftime('%d/%m/%Y') }} · {{ h.Latest_Status }}{% if h.Paid %} · ชำระแล้ว{% endif %}</div>
+                    </button>
+                </form>
+                {% endfor %}
+                {% endif %}
+
+                {% if not history %}
+                <p class="history-empty">ยังไม่มีประวัติการสั่งซัก</p>
+                {% endif %}
+
+                {% if order_id %}
+                <form method="POST">
+                    <input type="hidden" name="phone" value="{{ cust.Phone }}">
+                    <button type="submit" class="history-item"><div class="top"><span>ดูทุกออเดอร์</span></div></button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ฝั่งขวา: รายละเอียดออเดอร์ -->
+        <div>
+            {% if orders %}
+                {% for item in orders %}
+                <div class="card">
+                    <span class="status-badge">{{ item.status }}</span>
+                    <h3>บิล {{ item.order.Order_ID }}</h3>
+                    <p>รับผ้า: {{ item.order.Dropoff_Time }}</p>
+                    <p>นัดรับคืน: {{ item.order.Due_Time }}</p>
+                    {% if item.cancelled %}
+                        <div class="cancel-banner">บิลนี้ถูกยกเลิกแล้ว</div>
+                    {% else %}
+                        <div class="progress">
+                            {% for p in item.progress %}
+                            <div class="p-step {{ p.state }}">
+                                <div class="p-dot">{{ '✓' if p.state == 'done' else loop.index }}</div>
+                                <div class="p-label">{{ p.name }}</div>
+                                {% if p.time %}<div class="p-time">{{ p.time.strftime('%d/%m %H:%M') }}</div>{% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if item.steps %}
+                    <div class="timeline">
+                        {% for st in item.steps %}
+                        <div class="tl-row">
+                            {% if st.Note %}
+                                <span class="tl-note">📌 {{ st.Note }}</span>
+                            {% else %}
+                                <span>{{ st.Status_Name }}</span>
+                            {% endif %}
+                            <span class="tl-time">{{ st.Updated_At.strftime('%d/%m/%Y %H:%M') if st.Updated_At else '-' }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <table>
+                        {% for i in item.lines %}
+                        <tr>
+                            <td>{{ i.Service_name }}</td>
+                            <td>{{ i.Quantity }} {{ i.Unit }}</td>
+                            <td>{{ i.Sub_Total }} บาท</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+
+                    {% if item.payment %}
+                        <p><strong>ยอดรวม: {{ item.payment.Total_Price }} บาท (ชำระแล้ว)</strong></p>
+                        {% if item.payment.Discount_Amount and item.payment.Discount_Amount > 0 %}
+                            <p>ส่วนลดจากแต้ม: {{ item.payment.Discount_Amount }} บาท</p>
+                        {% endif %}
+                        <p>ได้รับแต้มจากบิลนี้: +{{ item.payment.Earned_Points }} แต้ม</p>
+                        {% if item.payment.Paid_At %}<p>ชำระเมื่อ: {{ item.payment.Paid_At.strftime('%d/%m/%Y %H:%M') }}</p>{% endif %}
+                    {% elif item.status == "ยกเลิก" %}
+                        <p><strong>บิลนี้ถูกยกเลิกแล้ว</strong></p>
+                    {% else %}
+                        <p><strong>ยอดรวม: {{ item.total }} บาท (ยังไม่ชำระ)</strong></p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </div>
+    {% endif %}
+
+    <div class="card price-list" style="max-width: 600px; margin: 24px auto 0 auto;">
+        <h3>ราคาค่าบริการ</h3>
+        <table>
+            {% for s in services %}
+            <tr>
+                <td>{{ s.Service_name }}</td>
+                <td>{{ s.Price_Per_Unit }} บาท / {{ s.Unit }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card" id="estimator" style="max-width: 600px; margin: 20px auto 0 auto;"
+         data-services='{{ est_services|tojson }}' data-per-point="{{ baht_per_point }}">
+        <h3>ประเมินราคาเบื้องต้น</h3>
+        <p class="est-hint">เลือกบริการและใส่จำนวน ระบบจะคำนวณราคาโดยประมาณให้ทันที (ไม่ได้บันทึกเป็นออเดอร์)</p>
+        <div id="est-rows"></div>
+        <button type="button" class="est-add" id="est-add">+ เพิ่มบริการ</button>
+        <div class="est-total"><span>ราคาโดยประมาณ</span><strong id="est-total">0 บาท</strong></div>
+        <p class="est-hint" id="est-points"></p>
+        <p class="est-hint">* ราคาจริงคิดตามน้ำหนักหรือจำนวนที่ร้านชั่ง/นับตอนรับผ้า</p>
+    </div>
+
+    <a href="/" class="back-link">← กลับหน้าหลัก</a>
+</div>
+<script>
+(function () {
+    var root = document.getElementById("estimator");
+    if (!root) return;
+
+    var services = JSON.parse(root.dataset.services);
+    var perPoint = parseFloat(root.dataset.perPoint) || 10;
+    var rowsBox = document.getElementById("est-rows");
+    var totalEl = document.getElementById("est-total");
+    var pointsEl = document.getElementById("est-points");
+
+    function fmt(n) {
+        return n.toLocaleString("th-TH", { maximumFractionDigits: 2 });
+    }
+    function findService(id) {
+        return services.find(function (s) { return s.id === id; });
+    }
+
+    function recalc() {
+        var total = 0;
+        rowsBox.querySelectorAll(".est-row").forEach(function (row) {
+            var svc = findService(row.querySelector("select").value);
+            var qty = parseFloat(row.querySelector("input").value);
+            var line = (svc && qty > 0) ? svc.price * qty : 0;
+            row.querySelector(".est-line").textContent = line > 0 ? fmt(line) + " บาท" : "";
+            total += line;
+        });
+        totalEl.textContent = fmt(total) + " บาท";
+        pointsEl.textContent = total > 0
+            ? "เมื่อชำระเงินแล้ว จะได้รับประมาณ " + Math.floor(total / perPoint) + " แต้ม"
+            : "";
+    }
+
+    function addRow() {
+        var row = document.createElement("div");
+        row.className = "est-row";
+
+        var sel = document.createElement("select");
+        var first = document.createElement("option");
+        first.value = "";
+        first.textContent = "-- เลือกบริการ --";
+        sel.appendChild(first);
+        services.forEach(function (s) {
+            var o = document.createElement("option");
+            o.value = s.id;
+            o.textContent = s.name + " (" + fmt(s.price) + " บาท/" + s.unit + ")";
+            sel.appendChild(o);
+        });
+
+        var qty = document.createElement("input");
+        qty.type = "number";
+        qty.min = "0";
+        qty.step = "1";
+        qty.placeholder = "จำนวน";
+
+        var line = document.createElement("span");
+        line.className = "est-line";
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "est-del";
+        del.textContent = "✕";
+
+        sel.addEventListener("change", function () {
+            var svc = findService(sel.value);
+            qty.placeholder = svc ? "จำนวน (" + svc.unit + ")" : "จำนวน";
+            qty.step = (svc && svc.unit === "กิโลกรัม") ? "0.5" : "1";
+            recalc();
+        });
+        qty.addEventListener("input", recalc);
+        del.addEventListener("click", function () {
+            if (rowsBox.children.length > 1) {
+                row.remove();
+            } else {
+                sel.value = "";
+                qty.value = "";
+                qty.placeholder = "จำนวน";
+            }
+            recalc();
+        });
+
+        row.appendChild(sel);
+        row.appendChild(qty);
+        row.appendChild(line);
+        row.appendChild(del);
+        rowsBox.appendChild(row);
+    }
+
+    document.getElementById("est-add").addEventListener("click", addRow);
+    addRow();
+    recalc();
+})();
+</script>
+</body>
+</html>

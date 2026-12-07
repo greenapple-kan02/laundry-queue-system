@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>การชำระเงิน</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: var(--main-green); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background-color: var(--white); border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--sage); font-size: 14px; }
+        th { background-color: var(--sage); color: var(--main-green); }
+        .badge-paid { background-color: var(--sage); color: var(--main-green); padding: 4px 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+        .badge-unpaid { background-color: #f6e0dc; color: #b94a3f; padding: 4px 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+        .badge-cancel { background-color: #ececec; color: var(--gray-text); padding: 4px 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+        a.btn { text-decoration: none; background-color: var(--main-green); color: var(--white); padding: 6px 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+        .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        .flash.success { background-color: var(--sage); color: var(--main-green); }
+        .flash.error { background-color: #f6e0dc; color: #b94a3f; }
+        a.back { display: block; margin-top: 20px; color: var(--gray-text); }
+        .paid-at { color: var(--gray-text); font-size: 11px; margin-top: 3px; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <h1>การชำระเงิน</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>เลขที่บิล</th><th>ลูกค้า</th><th>ยอดรวม</th>
+            <th>ส่วนลด</th><th>ได้แต้ม</th><th>สถานะ</th><th></th>
+        </tr>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.Order_ID }}</td>
+            <td>{{ o.Customer_Name }}</td>
+            <td>{{ o.Total }} บาท</td>
+            {% if o.Payment_ID %}
+                <td>{{ o.Discount_Amount }} บาท</td>
+                <td>+{{ o.Earned_Points }}</td>
+                <td><span class="badge-paid">ชำระแล้ว</span>{% if o.Paid_At %}<div class="paid-at">{{ o.Paid_At.strftime('%d/%m/%Y %H:%M') }}</div>{% endif %}</td>
+                <td><a class="btn" href="/owner/orders/receipt/{{ o.Order_ID }}">ใบเสร็จ</a></td>
+            {% elif o.Status_ID == 'ST06' %}
+                <td>-</td>
+                <td>-</td>
+                <td><span class="badge-cancel">ยกเลิก</span></td>
+                <td></td>
+            {% else %}
+                <td>-</td>
+                <td>-</td>
+                <td><span class="badge-unpaid">ยังไม่ชำระ</span></td>
+                <td><a class="btn" href="/owner/payments/pay/{{ o.Order_ID }}">ชำระเงิน</a></td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% include "_pager.html" %}
+    <a href="/owner" class="back">← กลับหน้าหลังบ้าน</a>
+</div>
+</body>
+</html>

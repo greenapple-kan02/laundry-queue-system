@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>บริการรับซักอบรีดหมู่บ้าน127</title>
+    <style>
+        :root {
+            --main-green: #244C3B;
+            --sage: #DDE9DD;
+            --cream: #F5F4ED;
+            --white: #FFFFFF;
+            --gray-text: #778177;
+        }
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--cream);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: var(--main-green);
+            margin-bottom: 5px;
+        }
+        .header p {
+            color: var(--gray-text);
+            font-size: 14px;
+        }
+        .card-container {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .card {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            width: 260px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(36, 76, 59, 0.1);
+        }
+        .card .icon {
+            width: 60px;
+            height: 60px;
+            background-color: var(--sage);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px auto;
+        }
+        .card h2 {
+            color: var(--main-green);
+            margin: 0 0 8px 0;
+        }
+        .card p {
+            color: var(--gray-text);
+            font-size: 14px;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+        .card a {
+            display: inline-block;
+            text-decoration: none;
+            background-color: var(--main-green);
+            color: var(--white);
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .card a:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>บริการรับซักอบรีดหมู่บ้าน127</h1>
+        <p>ซักสะอาด ใส่ใจทุกผืน</p>
+    </div>
+
+    <div class="card-container">
+        <div class="card">
+            <div class="icon">🏪</div>
+            <h2>เจ้าของร้าน</h2>
+            <p>เข้าสู่ระบบเพื่อจัดการร้าน ดูแลคิว และข้อมูลต่างๆ</p>
+            <a href="/owner">เลือก</a>
+        </div>
+        <div class="card">
+            <div class="icon">👤</div>
+            <h2>ลูกค้า</h2>
+            <p>ตรวจสอบสถานะผ้า ติดตามออเดอร์ และดูข้อมูลการรับบริการ</p>
+            <a href="/customer">เลือก</a>
+        </div>
+    </div>
+</body>
+</html>

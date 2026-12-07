@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>คิวงาน</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        h1 { color: var(--main-green); margin: 0 0 4px 0; }
+        .sub { color: var(--gray-text); font-size: 14px; margin: 0; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; }
+        .chip { background: var(--white); color: var(--main-green); border-radius: 20px; padding: 6px 14px; font-size: 13px; box-shadow: 0 2px 6px rgba(36,76,59,0.08); }
+        .chip.red { background: #f6e0dc; color: #b94a3f; }
+        .chip.amber { background: #f7ecd0; color: #8a6a1f; }
+
+        .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        .flash.success { background-color: var(--sage); color: var(--main-green); }
+        .flash.error { background-color: #f6e0dc; color: #b94a3f; }
+
+        .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+        .board { counter-reset: step; }
+        .col { counter-increment: step; background: var(--tint); border-radius: 18px; padding: 12px; animation: pop-in 0.5s ease both; }
+        .col:nth-child(2) { animation-delay: 0.08s; }
+        .col:nth-child(3) { animation-delay: 0.16s; }
+        .col:nth-child(4) { animation-delay: 0.24s; }
+        @keyframes pop-in {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .col-head { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on); font-weight: bold; font-size: 15px; padding: 11px 14px; border-radius: 14px; margin-bottom: 12px; box-shadow: 0 8px 16px -6px var(--glow), 0 2px 4px rgba(0,0,0,0.06); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .col:hover .col-head { transform: translateY(-2px); box-shadow: 0 12px 20px -6px var(--glow), 0 2px 4px rgba(0,0,0,0.06); }
+        .col-head > span:first-child { display: flex; align-items: center; gap: 8px; }
+        .col-head > span:first-child::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.9); color: #244C3B; font-size: 13px; }
+        .col-head .count { background: rgba(255,255,255,0.92); color: #244C3B; border-radius: 12px; padding: 2px 10px; font-size: 13px; }
+
+        .c-ST01 { --a1: #C4E3D2; --a2: #9CCAB3; --on: #1F4535; --tint: rgba(156,202,179,0.30); --glow: rgba(110,170,140,0.55); }
+        .c-ST02 { --a1: #86C5A3; --a2: #5FAE86; --on: #10301F; --tint: rgba(95,174,134,0.20); --glow: rgba(60,140,100,0.50); }
+        .c-ST03 { --a1: #37906E; --a2: #26805F; --on: #FFFFFF; --tint: rgba(38,128,95,0.15); --glow: rgba(30,110,80,0.50); }
+        .c-ST04 { --a1: #2F6A52; --a2: #1F4535; --on: #FFFFFF; --tint: rgba(31,69,53,0.12); --glow: rgba(20,55,40,0.50); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .col { animation: none; }
+            .col-head { transition: none; }
+        }
+        .empty { color: var(--gray-text); font-size: 13px; text-align: center; padding: 14px 0; }
+
+        .card { background: var(--white); border-radius: 12px; padding: 12px; margin-bottom: 10px; border-left: 5px solid var(--sage); box-shadow: 0 2px 8px rgba(36,76,59,0.08); }
+        .card.overdue { border-left-color: #b94a3f; background: #fff8f6; }
+        .card.today { border-left-color: #D9A441; }
+        .card .top { display: flex; justify-content: space-between; align-items: center; color: var(--main-green); font-weight: bold; }
+        .card .name { font-size: 14px; color: #333; margin-top: 2px; }
+        .card .meta { font-size: 12px; color: var(--gray-text); margin-top: 4px; line-height: 1.5; }
+        .due { font-size: 13px; font-weight: bold; margin-top: 6px; color: var(--main-green); }
+        .due.late { color: #b94a3f; }
+        .due.soon { color: #8a6a1f; }
+        .paid { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: normal; }
+        .paid.yes { background: var(--sage); color: var(--main-green); }
+        .paid.no { background: #f6e0dc; color: #b94a3f; }
+        .next-btn { width: 100%; margin-top: 10px; padding: 8px; background: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 13px; cursor: pointer; }
+        .next-btn:disabled { opacity: 0.6; cursor: wait; }
+        .hist { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--gray-text); text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include "_sidebar.html" %}
+<div class="container">
+    <h1>คิวงาน</h1>
+    <p class="sub">เรียงตามวันนัดรับคืนใกล้สุดก่อน กด "ขั้นถัดไป" เพื่อเลื่อนสถานะของบิล</p>
+
+    <div class="chips">
+        <span class="chip">🧺 ในคิว {{ total_count }} บิล</span>
+        {% if overdue_count %}<span class="chip red">⚠️ เลยกำหนด {{ overdue_count }} บิล</span>{% endif %}
+        {% if today_count %}<span class="chip amber">⏰ ครบกำหนดวันนี้ {{ today_count }} บิล</span>{% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="board">
+        {% for col in columns %}
+        <div class="col c-{{ col.id }}">
+            <div class="col-head"><span>{{ col.name }}</span><span class="count">{{ col.orders|length }}</span></div>
+
+            {% for o in col.orders %}
+            <div class="card {{ 'overdue' if o.overdue else ('today' if o.due_today else '') }}">
+                <div class="top">
+                    <span>{{ o.Order_ID }}</span>
+                    {% if o.Paid %}<span class="paid yes">ชำระแล้ว</span>{% else %}<span class="paid no">ยังไม่ชำระ</span>{% endif %}
+                </div>
+                <div class="name">{{ o.Customer_Name }}</div>
+                <div class="meta">{{ o.Item_Count }} รายการ · {{ o.Total }} บาท</div>
+                <div class="due {{ 'late' if o.overdue else ('soon' if o.due_today else '') }}">
+                    นัดรับ {{ o.Due_Time.strftime('%d/%m %H:%M') }} · {{ o.due_text }}
+                </div>
+                {% if o.in_status %}
+                <div class="meta">อยู่ขั้นนี้มาแล้ว {{ o.in_status }}</div>
+                {% endif %}
+
+                {% if o.next_id %}
+                <form method="POST" action="/owner/queue/next/{{ o.Order_ID }}" class="next-form"
+                      data-unpaid="{{ 1 if (o.next_id == 'ST05' and not o.Paid) else 0 }}">
+                    <input type="hidden" name="from_status" value="{{ o.Status_ID }}">
+                    <button type="submit" class="next-btn">→ {{ o.next_name }}</button>
+                </form>
+                {% endif %}
+                <a class="hist" href="/owner/orders/history/{{ o.Order_ID }}">ดูประวัติ</a>
+            </div>
+            {% else %}
+            <div class="empty">ไม่มีงานในขั้นนี้</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.querySelectorAll(".next-form").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+        if (f.dataset.unpaid === "1" &&
+            !confirm("บิลนี้ยังไม่ชำระเงิน ต้องการเปลี่ยนเป็นลูกค้ารับผ้าคืนแล้วหรือไม่?")) {
+            e.preventDefault();
+            return;
+        }
+        f.querySelector("button").disabled = true;
+    });
+});
+</script>
+</body>
+</html>

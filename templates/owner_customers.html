@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>จัดการลูกค้า</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: var(--main-green); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        a.btn { text-decoration: none; background-color: var(--main-green); color: var(--white); padding: 10px 20px; border-radius: 8px; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; background-color: var(--white); border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--sage); font-size: 14px; }
+        th { background-color: var(--sage); color: var(--main-green); }
+        .actions a, .actions button { margin-right: 8px; font-size: 13px; text-decoration: none; color: var(--main-green); border: none; background: none; cursor: pointer; padding: 0; }
+        .actions button { color: #b94a3f; }
+        a.back { display: block; margin-top: 20px; color: var(--gray-text); }
+        .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        .flash.success { background-color: var(--sage); color: var(--main-green); }
+        .flash.error { background-color: #f6e0dc; color: #b94a3f; }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <div class="top-bar">
+        <h1>จัดการลูกค้า</h1>
+        <a href="/owner/customers/add" class="btn">+ เพิ่มลูกค้า</a>
+    </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <table>
+        <tr>
+            <th>รหัส</th><th>ชื่อ</th><th>เบอร์โทร</th><th>บ้านเลขที่</th><th>แต้มสะสม</th><th>จัดการ</th>
+        </tr>
+        {% for c in customers %}
+        <tr>
+            <td>{{ c.Customer_ID }}</td>
+            <td>{{ c.Name }}</td>
+            <td>{{ c.Phone }}</td>
+            <td>{{ c.House_Number }}</td>
+            <td>{{ c.Point_Balance }}</td>
+            <td class="actions">
+                <a href="/owner/customers/edit/{{ c.Customer_ID }}">แก้ไข</a>
+                <form method="POST" action="/owner/customers/delete/{{ c.Customer_ID }}" style="display:inline"
+                      onsubmit="return confirm('ยืนยันลบลูกค้า {{ c.Name }}?');">
+                    <button type="submit">ลบ</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% include "_pager.html" %}
+    <a href="/owner" class="back">← กลับหน้าหลังบ้าน</a>
+</div>
+</body>
+</html>

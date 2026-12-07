@@ -1,0 +1,24 @@
+{% if pg and pg.pages > 1 %}
+<style>
+    .pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .pager .info { color: var(--gray-text); font-size: 13px; }
+    .pager .nums { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pager a, .pager span { min-width: 34px; height: 34px; padding: 0 10px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; text-decoration: none; }
+    .pager a { background: var(--white); color: var(--main-green); border: 1px solid var(--sage); }
+    .pager a:hover { background: var(--sage); }
+    .pager span.cur { background: var(--main-green); color: var(--white); }
+    .pager span.dots { color: var(--gray-text); }
+</style>
+<div class="pager">
+    <div class="info">แสดง {{ pg.start }}–{{ pg.end }} จาก {{ pg.total }} รายการ</div>
+    <div class="nums">
+        {% if pg.page > 1 %}<a href="?page={{ pg.page - 1 }}">‹ ก่อนหน้า</a>{% endif %}
+        {% for n in pg.nums %}
+            {% if n is none %}<span class="dots">…</span>
+            {% elif n == pg.page %}<span class="cur">{{ n }}</span>
+            {% else %}<a href="?page={{ n }}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if pg.page < pg.pages %}<a href="?page={{ pg.page + 1 }}">ถัดไป ›</a>{% endif %}
+    </div>
+</div>
+{% endif %}

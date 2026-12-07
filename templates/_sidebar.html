@@ -1,0 +1,31 @@
+<style>
+    body { margin-left: 220px; }
+    .owner-nav { position: fixed; top: 0; left: 0; bottom: 0; width: 220px; background-color: #244C3B; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto; z-index: 100; font-family: sans-serif; }
+    .owner-nav .nav-brand { color: #FFFFFF; font-size: 18px; font-weight: bold; margin-bottom: 24px; }
+    .owner-nav a { display: block; color: #DDE9DD; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
+    .owner-nav a:hover, .owner-nav a.active { background-color: rgba(255,255,255,0.15); color: #FFFFFF; }
+    .owner-nav a.nav-logout { margin-top: auto; color: #f0c9c0; }
+    @media (max-width: 800px) {
+        body { margin-left: 0; margin-top: 56px; }
+        .owner-nav { bottom: auto; right: 0; width: 100%; height: 56px; flex-direction: row; align-items: center; padding: 8px 12px; overflow-x: auto; overflow-y: hidden; }
+        .owner-nav .nav-brand { display: none; }
+        .owner-nav a { white-space: nowrap; margin: 0 4px 0 0; flex-shrink: 0; }
+        .owner-nav a.nav-logout { margin-top: 0; margin-left: auto; }
+    }
+</style>
+
+{% set p = request.path %}
+<div class="owner-nav">
+    <div class="nav-brand">🧺 Laundry Queue</div>
+    <a href="/owner" class="{{ 'active' if p == '/owner' else '' }}">🏠 เมนูหลัก</a>
+    <a href="/owner/dashboard" class="{{ 'active' if p == '/owner/dashboard' else '' }}">📊 Dashboard สรุปผล</a>
+    <a href="/owner/queue" class="{{ 'active' if p.startswith('/owner/queue') else '' }}">🗂️ คิวงาน</a>
+    <a href="/owner/orders" class="{{ 'active' if p.startswith('/owner/orders') and p != '/owner/orders/add' else '' }}">📦 ออเดอร์</a>
+    <a href="/owner/orders/add" class="{{ 'active' if p == '/owner/orders/add' else '' }}">➕ สร้างออเดอร์</a>
+    <a href="/owner/status" class="{{ 'active' if p.startswith('/owner/status') else '' }}">🔄 อัปเดตสถานะ</a>
+    <a href="/owner/customers" class="{{ 'active' if p.startswith('/owner/customers') else '' }}">👤 ลูกค้า</a>
+    <a href="/owner/payments" class="{{ 'active' if p.startswith('/owner/payments') else '' }}">💰 การชำระเงิน</a>
+    <a href="/owner/reports" class="{{ 'active' if p.startswith('/owner/reports') else '' }}">📈 รายงาน</a>
+    <a href="/owner/services" class="{{ 'active' if p.startswith('/owner/services') else '' }}">💲 บริการ/ราคา</a>
+    <a href="/owner/logout" class="nav-logout">ออกจากระบบ</a>
+</div>

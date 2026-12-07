@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ประวัติสถานะบิล {{ order.Order_ID }}</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 520px; margin: 0 auto; }
+        .box { background-color: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        h2 { color: var(--main-green); margin-top: 0; }
+        .meta { color: var(--gray-text); font-size: 14px; line-height: 1.6; }
+        .total { background-color: var(--sage); color: var(--main-green); border-radius: 10px; padding: 10px 14px; margin: 14px 0; font-size: 14px; }
+        .timeline { margin-top: 18px; border-left: 2px solid var(--sage); padding-left: 18px; }
+        .step { position: relative; padding-bottom: 18px; }
+        .step::before { content: ""; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background-color: var(--sage); border: 2px solid var(--main-green); }
+        .step.current::before { background-color: var(--main-green); }
+        .name { color: var(--main-green); font-weight: bold; font-size: 15px; }
+        .when { color: var(--gray-text); font-size: 13px; }
+        .dur { color: var(--main-green); font-size: 13px; margin-top: 2px; }
+        a.back { display: block; text-align: center; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+        .name.note { color: var(--gray-text); font-weight: normal; font-size: 14px; }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <div class="box">
+        <h2>ประวัติสถานะ บิล {{ order.Order_ID }}</h2>
+        <div class="meta">
+            ลูกค้า: {{ order.Customer_Name }}<br>
+            รับผ้า: {{ order.Dropoff_Time }}<br>
+            นัดรับคืน: {{ order.Due_Time }}
+        </div>
+
+        {% if total %}
+        <div class="total">ใช้เวลารวมตั้งแต่รับผ้าจนลูกค้ารับคืน: <strong>{{ total }}</strong></div>
+        {% endif %}
+
+        <div class="timeline">
+            {% for st in steps %}
+            <div class="step {{ 'current' if st.current else '' }}">
+                {% if st.Note %}
+                    <div class="name note">📌 {{ st.Note }}</div>
+                    <div class="when">{{ st.Updated_At.strftime('%d/%m/%Y %H:%M') if st.Updated_At else '' }}</div>
+                {% else %}
+                    <div class="name">{{ st.Status_Name }}</div>
+                    <div class="when">{{ st.Updated_At.strftime('%d/%m/%Y %H:%M') if st.Updated_At else 'ไม่มีบันทึกเวลา' }}</div>
+                    {% if st.duration %}
+                    <div class="dur">{{ 'อยู่ในขั้นนี้มาแล้ว' if st.ongoing else 'ใช้เวลาในขั้นนี้' }}: {{ st.duration }}</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <a href="/owner/orders" class="back">← กลับรายการออเดอร์</a>
+</div>
+</body>
+</html>

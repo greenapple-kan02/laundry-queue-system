@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>อัปเดตสถานะงาน</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: var(--main-green); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background-color: var(--white); border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--sage); font-size: 14px; }
+        th { background-color: var(--sage); color: var(--main-green); }
+        .status-badge { background-color: var(--sage); color: var(--main-green); padding: 4px 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+        .time { color: var(--gray-text); font-size: 12px; white-space: nowrap; }
+        .update-form { display: flex; gap: 6px; }
+        select { padding: 6px; border-radius: 6px; border: 1px solid var(--sage); font-size: 13px; }
+        button { background-color: var(--main-green); color: var(--white); border: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+        td a { color: var(--main-green); font-size: 13px; text-decoration: none; }
+        .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        .flash.success { background-color: var(--sage); color: var(--main-green); }
+        .flash.error { background-color: #f6e0dc; color: #b94a3f; }
+        a.back { display: block; margin-top: 20px; color: var(--gray-text); }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <h1>อัปเดตสถานะงาน</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>เลขที่บิล</th><th>ลูกค้า</th><th>สถานะล่าสุด</th><th>เปลี่ยนเมื่อ</th><th>เปลี่ยนเป็น</th><th></th></tr>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.Order_ID }}</td>
+            <td>{{ o.Customer_Name }}</td>
+            <td><span class="status-badge">{{ o.latest_status or "-" }}</span></td>
+            <td class="time">{{ o.Status_Time.strftime('%d/%m/%Y %H:%M') if o.Status_Time else '-' }}</td>
+            <td>
+                <form class="update-form" method="POST" action="/owner/status/update/{{ o.Order_ID }}">
+                    <select name="status_id" required>
+                        <option value="">-- เลือกสถานะ --</option>
+                        {% for s in status_options %}
+                        <option value="{{ s.Status_ID }}">{{ s.Status_Name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">อัปเดต</button>
+                </form>
+            </td>
+            <td><a href="/owner/orders/history/{{ o.Order_ID }}">ประวัติ</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% include "_pager.html" %}
+    <a href="/owner" class="back">← กลับหน้าหลังบ้าน</a>
+</div>
+</body>
+</html>

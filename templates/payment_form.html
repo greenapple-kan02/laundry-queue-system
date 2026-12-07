@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ชำระเงิน</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 480px; margin: 0 auto; }
+        .box { background-color: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        h2 { color: var(--main-green); margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        td { padding: 6px 0; border-bottom: 1px solid var(--sage); font-size: 14px; color: var(--gray-text); }
+        td:last-child { text-align: right; }
+        .summary td { color: var(--main-green); font-size: 15px; }
+        .summary tr.net td { font-weight: bold; font-size: 17px; }
+        label { display: block; margin-top: 16px; color: var(--main-green); font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; margin-top: 4px; box-sizing: border-box; }
+        .hint { font-size: 12px; color: var(--gray-text); margin-top: 4px; }
+        button { width: 100%; margin-top: 20px; padding: 12px; background-color: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .error { color: #b94a3f; font-size: 14px; }
+        a.back { display: block; text-align: center; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+    </style>
+</head>
+<body data-total="{{ total }}" data-point-value="{{ point_value }}" data-baht-per-point="{{ baht_per_point }}">
+    {% include "_sidebar.html" %}
+<div class="container">
+    <div class="box">
+        <h2>ชำระเงิน บิล {{ order.Order_ID }}</h2>
+        <p>ลูกค้า: <strong>{{ order.Name }}{% if order.House_Number %} (บ้าน {{ order.House_Number }}){% endif %}</strong><br>
+           แต้มสะสมคงเหลือ: <strong>{{ order.Point_Balance }}</strong> แต้ม</p>
+
+        <table>
+            {% for i in items %}
+            <tr>
+                <td>{{ i.Service_ame }} ({{ i.Quantity }} {{ i.Unit }})</td>
+                <td>{{ i.Sub_Total }} บาท</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <form method="POST">
+            <label>ใช้แต้มเป็นส่วนลด (แต้ม)</label>
+            <input type="number" id="points_used" name="points_used" min="0" value="0">
+            <p class="hint">{{ point_value }} แต้ม = ลด {{ point_value }} บาท | จ่ายทุก {{ baht_per_point }} บาท ได้ 1 แต้ม</p>
+
+            <table class="summary">
+                <tr><td>ยอดรวม</td><td id="total">{{ total }} บาท</td></tr>
+                <tr><td>ส่วนลด</td><td id="discount">0 บาท</td></tr>
+                <tr class="net"><td>ยอดที่ต้องชำระ</td><td id="net">{{ total }} บาท</td></tr>
+                <tr><td>แต้มที่จะได้รับ</td><td id="earned">0 แต้ม</td></tr>
+            </table>
+
+            <button type="submit">ยืนยันการชำระเงิน</button>
+        </form>
+        <a href="/owner/payments" class="back">← กลับรายการชำระเงิน</a>
+    </div>
+</div>
+
+<script>
+const total = parseFloat(document.body.dataset.total);
+const pointValue = parseFloat(document.body.dataset.pointValue);
+const bahtPerPoint = parseFloat(document.body.dataset.bahtPerPoint);
+const input = document.getElementById("points_used");
+
+function update() {
+    const used = parseInt(input.value) || 0;
+    const discount = used * pointValue;
+    const net = Math.max(total - discount, 0);
+    const earned = Math.floor(net / bahtPerPoint);
+    document.getElementById("discount").textContent = discount + " บาท";
+    document.getElementById("net").textContent = net + " บาท";
+    document.getElementById("earned").textContent = earned + " แต้ม";
+}
+input.addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

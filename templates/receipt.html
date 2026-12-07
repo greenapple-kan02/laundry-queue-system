@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ doc_title }} {{ order.Order_ID }}</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .wrap { max-width: 460px; margin: 0 auto; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+        .toolbar a { color: var(--gray-text); text-decoration: none; font-size: 14px; }
+        .toolbar button { background: var(--main-green); color: var(--white); border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer; }
+
+        .receipt { position: relative; overflow: hidden; background: var(--white); border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .shop { text-align: center; color: var(--main-green); font-size: 20px; font-weight: bold; }
+        .doc-title { text-align: center; color: var(--gray-text); font-size: 14px; margin: 4px 0 16px; }
+        .meta { font-size: 13px; color: #333; border-top: 1px dashed #bbb; border-bottom: 1px dashed #bbb; padding: 10px 0; margin-bottom: 12px; }
+        .meta div { display: flex; justify-content: space-between; padding: 2px 0; gap: 12px; }
+        .meta span:first-child { color: var(--gray-text); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; color: var(--main-green); border-bottom: 1px solid var(--sage); padding: 6px 0; }
+        td { padding: 6px 0; border-bottom: 1px solid #f0f0f0; color: #333; vertical-align: top; }
+        th.num, td.num { text-align: right; white-space: nowrap; padding-left: 8px; }
+
+        .sum { margin-top: 10px; font-size: 14px; }
+        .sum div { display: flex; justify-content: space-between; padding: 3px 0; }
+        .sum .net { border-top: 1px solid #333; margin-top: 6px; padding-top: 8px; font-size: 17px; font-weight: bold; color: var(--main-green); }
+
+        .points { background: var(--sage); color: var(--main-green); border-radius: 10px; padding: 10px 12px; margin-top: 14px; font-size: 13px; }
+        .points div { display: flex; justify-content: space-between; padding: 2px 0; gap: 12px; }
+
+        .status { text-align: center; margin-top: 14px; }
+        .badge { display: inline-block; padding: 4px 14px; border-radius: 14px; font-size: 13px; }
+        .badge.paid { background: var(--sage); color: var(--main-green); }
+        .badge.unpaid { background: #f6e0dc; color: #b94a3f; }
+        .badge.cancel { background: #ececec; color: var(--gray-text); }
+        .thanks { text-align: center; color: var(--gray-text); font-size: 12px; margin-top: 16px; line-height: 1.6; }
+
+        .stamp { position: absolute; top: 130px; left: 50%; transform: translateX(-50%) rotate(-18deg); border: 4px solid #b94a3f; color: #b94a3f; font-size: 44px; font-weight: bold; padding: 4px 24px; border-radius: 10px; opacity: 0.35; pointer-events: none; }
+
+        @media print {
+            .owner-nav, .no-print { display: none !important; }
+            body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            .wrap { max-width: 100%; }
+            .receipt { box-shadow: none; border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+{% include "_sidebar.html" %}
+<div class="wrap">
+    <div class="toolbar no-print">
+        <a href="/owner/orders">← กลับรายการออเดอร์</a>
+        <button type="button" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+
+    <div class="receipt">
+        {% if mode == 'cancelled' %}<div class="stamp">ยกเลิก</div>{% endif %}
+
+        <div class="shop">🧺 {{ shop_name }}</div>
+        <div class="doc-title">{{ doc_title }}</div>
+
+        <div class="meta">
+            <div><span>เลขที่บิล</span><span>{{ order.Order_ID }}</span></div>
+            {% if payment %}
+            <div><span>เลขที่ใบเสร็จ</span><span>{{ payment.Payment_ID }}</span></div>
+            {% if payment.Paid_At %}
+            <div><span>ชำระเมื่อ</span><span>{{ payment.Paid_At.strftime('%d/%m/%Y %H:%M') }}</span></div>
+            {% endif %}
+            {% endif %}
+            <div><span>ลูกค้า</span><span>{{ order.Customer_Name }}</span></div>
+            <div><span>เบอร์โทร</span><span>{{ order.Phone }}</span></div>
+            <div><span>รับผ้า</span><span>{{ order.Dropoff_Time.strftime('%d/%m/%Y %H:%M') }}</span></div>
+            <div><span>นัดรับคืน</span><span>{{ order.Due_Time.strftime('%d/%m/%Y %H:%M') }}</span></div>
+        </div>
+
+        <table>
+            <tr>
+                <th>รายการ</th>
+                <th class="num">จำนวน</th>
+                <th class="num">ราคา/หน่วย</th>
+                <th class="num">รวม</th>
+            </tr>
+            {% for l in lines %}
+            <tr>
+                <td>{{ l.name }}</td>
+                <td class="num">{{ "%g"|format(l.qty) }} {{ l.unit }}</td>
+                <td class="num">{{ '{:,.2f}'.format(l.unit_price) }}</td>
+                <td class="num">{{ '{:,.2f}'.format(l.sub) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="sum">
+            <div><span>ยอดรวม</span><span>{{ '{:,.2f}'.format(total_price) }} บาท</span></div>
+            {% if discount > 0 %}
+            <div><span>ส่วนลดจากแต้ม</span><span>- {{ '{:,.2f}'.format(discount) }} บาท</span></div>
+            {% endif %}
+            <div class="net">
+                <span>{{ 'ยอดสุทธิ' if payment else 'ยอดที่ต้องชำระ' }}</span>
+                <span>{{ '{:,.2f}'.format(net) }} บาท</span>
+            </div>
+        </div>
+
+        {% if payment %}
+        <div class="points">
+            <div><span>แต้มที่ใช้ในบิลนี้</span><span>{{ payment.Points_Used }} แต้ม</span></div>
+            <div><span>แต้มที่ได้รับจากบิลนี้</span><span>+{{ payment.Earned_Points }} แต้ม</span></div>
+            <div><span>แต้มสะสมคงเหลือ (ณ เวลาที่พิมพ์)</span><span>{{ order.Point_Balance }} แต้ม</span></div>
+        </div>
+        {% endif %}
+
+        <div class="status">
+            {% if mode == 'paid' %}
+                <span class="badge paid">ชำระเงินแล้ว</span>
+            {% elif mode == 'cancelled' %}
+                <span class="badge cancel">บิลนี้ถูกยกเลิก</span>
+            {% else %}
+                <span class="badge unpaid">ยังไม่ชำระเงิน</span>
+            {% endif %}
+        </div>
+
+        <div class="thanks">ขอบคุณที่ใช้บริการ<br>พิมพ์เมื่อ {{ printed_at }}</div>
+    </div>
+</div>
+</body>
+</html>

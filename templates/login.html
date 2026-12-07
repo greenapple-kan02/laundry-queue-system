@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เข้าสู่ระบบเจ้าของร้าน</title>
+    <style>
+        :root {
+            --main-green: #244C3B;
+            --sage: #DDE9DD;
+            --cream: #F5F4ED;
+            --white: #FFFFFF;
+            --gray-text: #778177;
+        }
+        body {
+            font-family: sans-serif;
+            background-color: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .box {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            width: 280px;
+            box-shadow: 0 4px 12px rgba(36, 76, 59, 0.1);
+            text-align: center;
+        }
+        h2 { color: var(--main-green); }
+        label { display: block; text-align: left; margin-top: 12px; color: var(--main-green); font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--sage);
+            border-radius: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background-color: var(--main-green);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .error { color: #b94a3f; margin-top: 12px; font-size: 14px; }
+        .back-link { display: block; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>เจ้าของร้าน</h2>
+        <form method="POST">
+            <label>ชื่อผู้ใช้</label>
+            <input type="text" name="username" required>
+            <label>รหัสผ่าน</label>
+            <input type="password" name="password" required>
+            <button type="submit">เข้าสู่ระบบ</button>
+        </form>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <a href="/" class="back-link">← กลับหน้าหลัก</a>
+    </div>
+</body>
+</html>

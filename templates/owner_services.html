@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>จัดการบริการและราคา</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: var(--main-green); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        a.btn { text-decoration: none; background-color: var(--main-green); color: var(--white); padding: 10px 20px; border-radius: 8px; font-size: 14px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background-color: var(--white); border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--sage); font-size: 14px; }
+        th { background-color: var(--sage); color: var(--main-green); }
+        .actions { white-space: nowrap; }
+        .actions a, .actions button { margin-right: 8px; font-size: 13px; text-decoration: none; color: var(--main-green); border: none; background: none; cursor: pointer; padding: 0; font-family: inherit; }
+        .actions button { color: #b94a3f; }
+        .actions form { display: inline; }
+        .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        .flash.success { background-color: var(--sage); color: var(--main-green); }
+        .flash.error { background-color: #f6e0dc; color: #b94a3f; }
+        a.back { display: block; margin-top: 20px; color: var(--gray-text); }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <div class="top-bar">
+        <h1>จัดการบริการและราคา</h1>
+        <a href="/owner/services/add" class="btn">+ เพิ่มบริการ</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>รหัส</th><th>ชื่อบริการ</th><th>หน่วย</th><th>ราคาต่อหน่วย</th><th>จัดการ</th></tr>
+        {% for s in services %}
+        <tr>
+            <td>{{ s.Service_ID }}</td>
+            <td>{{ s.Service_name }}</td>
+            <td>{{ s.Unit }}</td>
+            <td>{{ s.Price_Per_Unit }} บาท</td>
+            <td class="actions">
+                <a href="/owner/services/edit/{{ s.Service_ID }}">แก้ไข</a>
+                <form method="POST" action="/owner/services/delete/{{ s.Service_ID }}"
+                      onsubmit="return confirm('ยืนยันลบบริการ {{ s.Service_name }}?');">
+                    <button type="submit">ลบ</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    <a href="/owner" class="back">← กลับหน้าหลังบ้าน</a>
+</div>
+</body>
+</html>

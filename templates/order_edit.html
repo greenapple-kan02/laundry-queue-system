@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>แก้ไขออเดอร์</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 560px; margin: 0 auto; }
+        .box { background-color: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        h2 { color: var(--main-green); margin-top: 0; }
+        .meta { color: var(--gray-text); font-size: 14px; line-height: 1.6; }
+        label.lbl { display: block; margin-top: 18px; color: var(--main-green); font-size: 14px; }
+        input[type=datetime-local] { width: 100%; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; margin-top: 4px; box-sizing: border-box; font-family: inherit; }
+
+        .svc-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+        .svc-row select { flex: 2 1 200px; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; font-family: inherit; }
+        .svc-row input[type=number] { flex: 1 1 90px; min-width: 0; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        .svc-row .line { flex: 0 0 100px; text-align: right; font-size: 13px; color: var(--main-green); }
+        .svc-row .del { background: none; border: none; color: #b94a3f; font-size: 18px; cursor: pointer; padding: 4px; }
+        .add-btn { margin-top: 10px; background: var(--sage); color: var(--main-green); border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+
+        .totals { background: var(--sage); border-radius: 10px; padding: 12px 14px; margin-top: 14px; color: var(--main-green); font-size: 14px; }
+        .totals div { display: flex; justify-content: space-between; padding: 2px 0; }
+        .totals .new strong { font-size: 18px; }
+        .totals .diff { font-size: 12px; justify-content: flex-end; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        td { padding: 6px 0; border-bottom: 1px solid var(--sage); font-size: 14px; color: var(--gray-text); }
+        td:last-child { text-align: right; }
+        .lock { background: #f7ecd0; color: #8a6a1f; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 16px; line-height: 1.5; }
+        .hint { color: var(--gray-text); font-size: 12px; line-height: 1.6; margin: 10px 0 0; }
+        .error { color: #b94a3f; font-size: 14px; background: #f6e0dc; border-radius: 8px; padding: 10px 12px; }
+        button.save { width: 100%; margin-top: 20px; padding: 12px; background-color: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        button.save:disabled { opacity: 0.6; cursor: wait; }
+        a.back { display: block; text-align: center; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include "_sidebar.html" %}
+
+{% macro row(r, services) %}
+<div class="svc-row" data-orig-service="{{ r.orig_service }}" data-orig-price="{{ '%.6f'|format(r.orig_price) if r.orig_price is not none else '' }}">
+    <input type="hidden" name="detail_id[]" value="{{ r.detail_id }}">
+    <select name="service_id[]">
+        <option value="">-- เลือกบริการ --</option>
+        {% for s in services %}
+        <option value="{{ s.Service_ID }}" {% if s.Service_ID == r.service_id %}selected{% endif %}>{{ s.Service_Name }} ({{ s.Price_Per_Unit }} บาท/{{ s.Unit }})</option>
+        {% endfor %}
+    </select>
+    <input type="number" name="quantity[]" step="0.01" min="0" placeholder="จำนวน" value="{{ r.quantity }}">
+    <span class="line"></span>
+    <button type="button" class="del">✕</button>
+</div>
+{% endmacro %}
+
+<div class="container">
+    <div class="box">
+        <h2>แก้ไขบิล {{ order.Order_ID }}</h2>
+        <div class="meta">
+            ลูกค้า: <strong>{{ order.Customer_Name }}</strong><br>
+            รับผ้าเมื่อ: {{ order.Dropoff_Time.strftime('%d/%m/%Y %H:%M') }}
+        </div>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <form method="POST" id="edit-form">
+            {% if locked %}
+                <div class="lock">🔒 บิลนี้ชำระเงินแล้ว แก้ไขรายการบริการไม่ได้ (แก้ได้เฉพาะวันนัดรับคืน)</div>
+                <table>
+                    {% for l in old_lines %}
+                    <tr><td>{{ l.Service_Name }} ({{ l.Quantity }} {{ l.Unit }})</td><td>{{ l.Sub_Total }} บาท</td></tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <label class="lbl">รายการบริการ</label>
+                <div id="rows" data-prices='{{ price_map|tojson }}' data-old-total="{{ old_total }}">
+                    {% for r in rows %}{{ row(r, services) }}{% endfor %}
+                </div>
+                <button type="button" class="add-btn" id="add-row">+ เพิ่มบริการ</button>
+
+                <div class="totals">
+                    <div><span>ยอดเดิม</span><span>{{ '{:,.2f}'.format(old_total) }} บาท</span></div>
+                    <div class="new"><span>ยอดใหม่</span><strong id="new-total">0.00 บาท</strong></div>
+                    <div class="diff" id="diff"></div>
+                </div>
+                <p class="hint">รายการเดิมที่ไม่เปลี่ยนบริการจะคงราคาเดิมของบิล ส่วนรายการที่เพิ่มใหม่หรือเปลี่ยนบริการจะใช้ราคาปัจจุบัน · แถวที่ล้างว่างไว้จะถูกลบออกจากบิล</p>
+            {% endif %}
+
+            <label class="lbl">วันนัดรับคืน</label>
+            <input type="datetime-local" name="due_time" value="{{ due_value }}" required>
+
+            <button type="submit" class="save">บันทึกการแก้ไข</button>
+        </form>
+        <a href="/owner/orders" class="back">← กลับรายการออเดอร์</a>
+    </div>
+</div>
+
+{% if not locked %}
+<template id="row-tpl">{{ row({"detail_id": "", "service_id": "", "quantity": "", "orig_service": "", "orig_price": none}, services) }}</template>
+{% endif %}
+
+<script>
+(function () {
+    var wrap = document.getElementById("rows");
+    if (wrap) {
+        var prices = JSON.parse(wrap.dataset.prices);
+        var oldTotal = parseFloat(wrap.dataset.oldTotal) || 0;
+        var totalEl = document.getElementById("new-total");
+        var diffEl = document.getElementById("diff");
+        var tpl = document.getElementById("row-tpl");
+
+        function fmt(n) {
+            return n.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function unitPrice(row) {
+            var sid = row.querySelector("select").value;
+            if (!sid) return 0;
+            var os = row.dataset.origService;
+            var op = parseFloat(row.dataset.origPrice);
+            if (os && sid === os && !isNaN(op)) return op;   // บริการเดิม: ราคาเดิมของบิล
+            return prices[sid] || 0;                           // เปลี่ยน/เพิ่มใหม่: ราคาปัจจุบัน
+        }
+        function recalc() {
+            var total = 0;
+            wrap.querySelectorAll(".svc-row").forEach(function (row) {
+                var qty = parseFloat(row.querySelector('input[name="quantity[]"]').value);
+                var line = qty > 0 ? Math.round(qty * unitPrice(row) * 100) / 100 : 0;
+                row.querySelector(".line").textContent = line > 0 ? fmt(line) + " บาท" : "";
+                total += line;
+            });
+            totalEl.textContent = fmt(total) + " บาท";
+            var d = Math.round((total - oldTotal) * 100) / 100;
+            diffEl.textContent = d > 0 ? "เพิ่มขึ้น " + fmt(d) + " บาท"
+                               : d < 0 ? "ลดลง " + fmt(-d) + " บาท"
+                               : "ไม่เปลี่ยนแปลง";
+        }
+
+        document.getElementById("add-row").addEventListener("click", function () {
+            wrap.appendChild(tpl.content.firstElementChild.cloneNode(true));
+            recalc();
+        });
+        wrap.addEventListener("input", recalc);
+        wrap.addEventListener("change", recalc);
+        wrap.addEventListener("click", function (e) {
+            if (!e.target.classList.contains("del")) return;
+            var row = e.target.closest(".svc-row");
+            if (wrap.querySelectorAll(".svc-row").length > 1) {
+                row.remove();
+            } else {
+                row.querySelector("select").value = "";
+                row.querySelector('input[name="quantity[]"]').value = "";
+            }
+            recalc();
+        });
+        recalc();
+    }
+
+    document.getElementById("edit-form").addEventListener("submit", function () {
+        this.querySelector("button.save").disabled = true;   // กันกดบันทึกซ้ำ
+    });
+})();
+</script>
+</body>
+</html>

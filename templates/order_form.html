@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>สร้างออเดอร์ใหม่</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); margin: 0; padding: 30px 16px; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .box { background-color: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        h2 { color: var(--main-green); }
+        label { display: block; margin-top: 12px; color: var(--main-green); font-size: 14px; }
+        select, input { width: 100%; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; margin-top: 4px; box-sizing: border-box; }
+        .service-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+        .service-row select { flex: 2; }
+        .service-row input { flex: 1; }
+        .service-row button { background: none; border: none; color: #b94a3f; font-size: 18px; cursor: pointer; }
+        #add-row-btn { margin-top: 10px; background-color: var(--sage); color: var(--main-green); border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; width: auto; }
+        button[type="submit"] { width: 100%; margin-top: 20px; padding: 12px; background-color: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .error { color: #b94a3f; font-size: 14px; }
+        a.back { display: block; text-align: center; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+        .due-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .chip { display: inline-flex; align-items: center; margin-top: 0; padding: 8px 14px; border: 1px solid var(--sage); border-radius: 20px; background: var(--white); color: var(--main-green); font-size: 14px; cursor: pointer; }
+        .chip input { width: auto; margin: 0 6px 0 0; padding: 0; }
+        .chip:has(input:checked) { background-color: var(--sage); border-color: var(--main-green); }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+<div class="container">
+    <div class="box">
+        <h2>สร้างออเดอร์ใหม่</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <form method="POST">
+            <label>ลูกค้า</label>
+            <select name="customer_id" required>
+                <option value="">-- เลือกลูกค้า --</option>
+                {% for c in customers %}
+                <option value="{{ c.Customer_ID }}">{{ c.Name }}{% if c.House_Number %} · บ้าน {{ c.House_Number }}{% endif %} ({{ c.Phone }})</option>
+                {% endfor %}
+            </select>
+
+            <label>กำหนดนัดรับคืน (ครบกำหนด 18:00 น.)</label>
+            <div class="due-options">
+                <label class="chip"><input type="radio" name="due_option" value="0" required> วันนี้</label>
+                <label class="chip"><input type="radio" name="due_option" value="1"> พรุ่งนี้</label>
+                <label class="chip"><input type="radio" name="due_option" value="2"> 2 วัน</label>
+                <label class="chip"><input type="radio" name="due_option" value="3"> 3 วัน</label>
+                <label class="chip"><input type="radio" name="due_option" value="7"> 7 วัน</label>
+                <label class="chip"><input type="radio" name="due_option" value="custom"> กำหนดเอง</label>
+            </div>
+            <input type="datetime-local" name="due_time" id="due_time" style="display:none;">
+
+            <label>รายการบริการ</label>
+            <div id="service-rows">
+                <div class="service-row">
+                    <select name="service_id[]">
+                        <option value="">-- เลือกบริการ --</option>
+                        {% for s in services %}
+                        <option value="{{ s.Service_ID }}"> {{ s.Service_name }} - {{ s.Price_Per_Unit }} บาท/{{ s.Unit }} </option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" step="1.00" name="quantity[]" placeholder="จำนวน">
+                    <button type="button" onclick="removeRow(this)">✕</button>
+                </div>
+            </div>
+            <button type="button" id="add-row-btn" onclick="addRow()">+ เพิ่มบริการ</button>
+
+            <button type="submit">บันทึกออเดอร์</button>
+        </form>
+        <a href="/owner/orders" class="back">← กลับรายการออเดอร์</a>
+    </div>
+</div>
+
+<script>
+function addRow() {
+    const container = document.getElementById("service-rows");
+    const firstRow = container.children[0];
+    const newRow = firstRow.cloneNode(true);
+    newRow.querySelector("select").selectedIndex = 0;
+    newRow.querySelector("input").value = "";
+    container.appendChild(newRow);
+}
+function removeRow(btn) {
+    const container = document.getElementById("service-rows");
+    if (container.children.length > 1) {
+        btn.parentElement.remove();
+    }
+}
+const dueInput = document.getElementById("due_time");
+document.querySelectorAll('input[name="due_option"]').forEach(r => {
+    r.addEventListener("change", () => {
+        const isCustom = document.querySelector('input[name="due_option"]:checked').value === "custom";
+        dueInput.style.display = isCustom ? "block" : "none";
+        dueInput.required = isCustom;
+    });
+});
+</script>
+</body>
+</html>

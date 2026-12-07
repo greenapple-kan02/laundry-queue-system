@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ "เพิ่มลูกค้า" if mode == "add" else "แก้ไขลูกค้า" }}</title>
+    <style>
+        :root { --main-green: #244C3B; --sage: #DDE9DD; --cream: #F5F4ED; --white: #FFFFFF; --gray-text: #778177; }
+        body { font-family: sans-serif; background-color: var(--cream); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .box { background-color: var(--white); border-radius: 16px; padding: 32px; width: 300px; box-shadow: 0 4px 12px rgba(36,76,59,0.1); }
+        h2 { color: var(--main-green); text-align: center; }
+        label { display: block; margin-top: 12px; color: var(--main-green); font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid var(--sage); border-radius: 8px; margin-top: 4px; box-sizing: border-box; }
+        button { width: 100%; margin-top: 20px; padding: 12px; background-color: var(--main-green); color: var(--white); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .error { color: #b94a3f; font-size: 14px; margin-top: 10px; }
+        a.back { display: block; text-align: center; margin-top: 16px; color: var(--gray-text); font-size: 13px; }
+        .warn { background: #f7ecd0; color: #8a6a1f; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+        button.secondary { background: var(--sage); color: var(--main-green); margin-top: 10px; }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <div class="box">
+        <h2>{{ "เพิ่มลูกค้า" if mode == "add" else "แก้ไขลูกค้า" }}</h2>
+        <form method="POST">
+            {% if mode == "add" %}
+            <label>รหัสลูกค้า</label>
+            <input type="text" value="{{ next_id }}" disabled>
+            <p style="font-size:12px;color:#778177;margin:4px 0 0 0;">ระบบสร้างรหัสให้อัตโนมัติ</p>
+            {% endif %}
+
+            <label>ชื่อ</label>
+            <input type="text" name="name" value="{{ customer.Name if customer else '' }}" required>
+
+            <label>เบอร์โทร</label>
+            <input type="text" name="phone" value="{{ customer.Phone if customer else '' }}"
+                   inputmode="numeric" maxlength="10" pattern="0[0-9]{9}"
+                   title="เบอร์โทร 10 หลัก ขึ้นต้นด้วย 0" required>
+
+            <label>บ้านเลขที่</label>
+            <input type="text" name="house_number" value="{{ customer.House_Number if customer else '' }}">
+
+            {% if warning %}
+            <div class="warn">⚠️ {{ warning }}</div>
+            <button type="submit" name="confirm_dup" value="1">ยืนยัน เป็นคนละคนกัน เพิ่มเลย</button>
+            <button type="submit" class="secondary">บันทึก (ตรวจสอบอีกครั้ง)</button>
+            {% else %}
+            <button type="submit">บันทึก</button>
+            {% endif %}
+        </form>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <a href="/owner/customers" class="back">← กลับรายชื่อลูกค้า</a>
+    </div>
+</body>
+</html>
